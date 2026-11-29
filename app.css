@@ -410,6 +410,17 @@ html:has(.fiche-disque[open]) { overflow: hidden; }
 .fiche-emplacement .note textarea { margin-top: 4px; }
 .fiche-lecture { overflow-wrap: anywhere; }
 .fiche-lecture p { margin: 0; white-space: pre-wrap; }
+.fiche-ecoute { gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--champ); }
+.fiche-ecoute h3 { margin: 0; }
+.fiche-ecoute .face-ecoute { display: grid; gap: 5px; }
+.fiche-ecoute .face-ecoute span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.fiche-ecoute .face-ecoute span b { color: var(--accent); font-weight: 600; }
+.liens-ecoute { display: flex; flex-wrap: wrap; gap: 6px; }
+.liens-ecoute a {
+  padding: 4px 10px; border-radius: 999px; background: var(--carte); color: var(--ink);
+  font-size: 13px; font-weight: 500; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+.liens-ecoute a:hover { color: var(--accent); }
 
 .fiche-discogs { border-top: 1px solid var(--ligne); padding-top: 10px; }
 .fiche-discogs h3 { margin: 0 0 5px; }

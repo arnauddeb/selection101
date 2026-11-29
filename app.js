@@ -1252,6 +1252,28 @@ function rendreFicheLecture(v) {
     ${v.note ? `<div><h3>Note</h3><p>${esc(v.note)}</p></div>` : ""}`;
 }
 
+// ——— Écouter : liens de recherche vers les sites d'écoute, pour chaque face ———
+const SITES_ECOUTE = [
+  ["Amazon Music", (q) => `https://music.amazon.fr/search/${encodeURIComponent(q)}`],
+  ["Apple Music", (q) => `https://music.apple.com/fr/search?term=${encodeURIComponent(q)}`],
+  ["Spotify", (q) => `https://open.spotify.com/search/${encodeURIComponent(q)}`],
+  ["YouTube", (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`],
+];
+// « Temptations, The » → « The Temptations » ; « Prince (2) » → « Prince » ; face « X / Y » → « X ».
+const artistePourRecherche = (s) => nettoyerArtiste(s).replace(/^(.*),\s*(The|Les|Le|La)$/i, "$2 $1");
+const rechercheEcoute = (v, face) => `${artistePourRecherche(v.artiste)} ${String(v[face] || "").split(" / ")[0]}`.trim();
+function rendreEcoute(v) {
+  const bloc = $("fiche-ecoute");
+  const faces = v ? ["a", "b"].filter((f) => String(v[f] || "").trim()) : [];
+  bloc.innerHTML = faces.length ? `<h3>Écouter</h3>` + faces.map((f) => {
+    const sel = v.pos ? ` <b>${esc((f === "a" ? JUKEBOX.selectionA : JUKEBOX.selectionB)(v.pos))}</b>` : "";
+    const q = rechercheEcoute(v, f);
+    return `<div class="face-ecoute"><span>Face ${f.toUpperCase()}${sel} · ${esc(v[f])}</span>
+      <div class="liens-ecoute">${SITES_ECOUTE.map(([nom, url]) => `<a href="${esc(url(q))}" target="_blank" rel="noopener">${esc(nom)}</a>`).join("")}</div></div>`;
+  }).join("") : "";
+  bloc.hidden = !faces.length;
+}
+
 // ——— Ajouter au jukebox (disque en réserve) : prépare un mail de remplacement ———
 const SUJET_REMPLACEMENT = "Jukebox - Remplacement musique";
 const decrireDisque = (v) => `${v.artiste} – ${v.a}${v.b ? " / " + v.b : ""}`;
@@ -1371,6 +1393,7 @@ function ouvrirFiche(v, posLibre) {
   const edition = !!etat.edition;
   $("fiche-lecture").hidden = edition;
   if (!edition) rendreFicheLecture(v);
+  rendreEcoute(v);
   $("pochette-edit").disabled = !edition;
   $("pochette-img").alt = v ? `Pochette de ${v.artiste} — ${v.a}` : "";
   $("fiche-titre").textContent = v ? v.artiste || "Disque" : "Nouveau disque";
